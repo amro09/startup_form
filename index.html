@@ -143,8 +143,8 @@ const STEPS = [
     {name:"fullName", label:"Full name", type:"text", required:true, auto:"name"},
     {name:"email", label:"Email", type:"email", required:true, auto:"email", hint:"name@example.com"},
     {name:"phone", label:"Phone or WhatsApp", type:"tel", auto:"tel"} ]},
-  { title:"Which seat would you take?", help:"Choose the one you'd be proud to own.", fields:[
-    {name:"role", type:"radio", required:true, options:["CTO / Tech lead","Frontend","Backend","Mobile","UI / UX design","Product","Marketing","Something else"]} ]},
+  { title:"What are you into?", help:"Optional. Pick as many as you like, or skip it.", fields:[
+    {name:"role", type:"checkbox", options:["Coding","Design","Ideas","Planning","Marketing","Talking to people","Fixing problems","Not sure yet"]} ]},
   { title:"Show us something you built.", help:"Work, study or a side project. Small and real beats big and vague.", fields:[
     {name:"project", label:"What was it, and which part was yours?", type:"textarea", required:true} ]},
   { title:"What's in your toolbox?", help:"Only pick what you could use tomorrow.", fields:[
@@ -292,7 +292,7 @@ form.addEventListener("submit", async e => {
     if (window.ENDPOINT) {
       // text/plain keeps this a simple request, which Apps Script needs
       const res = await fetch(window.ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body:JSON.stringify({id, website:form.elements.website.value, answers:answers()})});
+        body:JSON.stringify({id, website:form.elements.website.value, answers:{...answers(), role:value("role") || "Not specified"}})});
       const out = await res.json();
       if (!out.ok) throw new Error(out.error || "Not saved");
       store.clear();
