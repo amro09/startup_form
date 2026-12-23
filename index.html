@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Twenty Startup | Join our team</title>
+<meta name="description" content="Ten questions, twenty blocks. Apply to join Twenty Startup.">
+<meta name="theme-color" content="#10245a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff7a1a'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='16' text-anchor='middle' fill='%2310245a'%3E20%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/rubik@5.2.5/index.css">
+
+<script>
+/* ============================================================
+   SETUP: paste your Apps Script Web App URL here (ends in /exec)
+   While it is empty the page runs in preview mode: nothing is sent.
+   ============================================================ */
+window.ENDPOINT = "";
+</script>
+
+<style>
+:root{
+  --navy:#10245a; --deep:#0b1a45; --blue:#1d3a86; --line:#4766bd;
+  --orange:#ff7a1a; --rust:#b84700; --cream:#fff3e2; --soft:#bccbf5; --error:#ffb59a;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:var(--navy)}
+body{margin:0;color:var(--cream);font:400 17px/1.55 "Rubik Variable",Rubik,system-ui,sans-serif;min-height:100svh;
+  background:var(--navy);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#scene:active{cursor:grabbing}
+.glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 74% 46%,#2f56b8 0,transparent 46%)}
+
+main{position:relative;pointer-events:none;min-height:100svh;display:grid;align-items:center;padding:40px clamp(24px,6vw,96px)}
+.panel{pointer-events:auto;width:min(500px,43vw)}
+h1,h2{font-weight:800;letter-spacing:-.025em;margin:0;text-wrap:balance;outline:none}
+h1{font-size:clamp(2.7rem,5.6vw,5rem);line-height:.98}
+h2{font-size:clamp(1.65rem,2.7vw,2.35rem);line-height:1.12}
+p{margin:0}
+.brand{font-weight:700;margin-bottom:28px;color:var(--orange)}
+.lead{margin:22px 0 32px;color:var(--soft);font-size:1.12rem;max-width:36ch}
+.note{margin-top:22px;color:var(--soft);font-size:.9rem;max-width:44ch}
+.count{color:var(--soft);font-size:.95rem;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.help{color:var(--soft);margin-top:10px}
+.fields{display:grid;gap:20px;margin:26px 0 28px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend,label.t{display:block;font-weight:500;margin-bottom:8px;padding:0}
+.opt{color:var(--soft);font-weight:400}
+
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],textarea,select{
+  width:100%;font:inherit;color:var(--cream);background:var(--deep);border:2px solid var(--line);
+  border-radius:var(--r);padding:12px 14px;min-height:50px;transition:border-color .15s}
+textarea{min-height:128px;resize:vertical;display:block}
+::placeholder{color:#8fa4df;opacity:1}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--orange)}
+[aria-invalid=true]{border-color:var(--error)!important}
+.two{display:grid;grid-template-columns:1fr 150px;gap:12px}
+
+/* choices and buttons are blocks: they have thickness and press down */
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px 12px}
+.choices.one{grid-template-columns:1fr}
+.choices.tags{display:flex;flex-wrap:wrap;gap:12px 10px}
+.choice{position:relative;display:block;cursor:pointer}
+.choice input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choice span{display:flex;align-items:center;min-height:48px;padding:10px 15px;line-height:1.3;border-radius:var(--r);
+  background:var(--blue);box-shadow:0 5px 0 var(--deep);transition:transform .12s,box-shadow .12s,background .12s}
+.choice:hover span{background:#264798}
+.choice input:checked+span{background:var(--orange);color:var(--deep);font-weight:600;transform:translateY(4px);box-shadow:0 1px 0 var(--rust)}
+.choice input:focus-visible+span,.btn:focus-visible,.back:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+
+.actions{display:flex;align-items:center;gap:22px;padding-bottom:8px}
+.btn{font:inherit;font-weight:700;font-size:1.05rem;border:0;cursor:pointer;color:var(--deep);background:var(--orange);
+  padding:14px 28px;min-height:54px;border-radius:var(--r);box-shadow:0 7px 0 var(--rust);transition:transform .1s,box-shadow .1s,background .15s}
+.btn:hover{background:#ff8e3d}
+.btn:active{transform:translateY(6px);box-shadow:0 1px 0 var(--rust)}
+.btn:disabled{cursor:wait;opacity:.75}
+.back{font:inherit;background:none;border:0;color:var(--soft);cursor:pointer;padding:12px 4px;min-height:44px;border-radius:8px}
+.back:hover{color:var(--cream)}
+.err{color:var(--error);font-weight:500;margin:0 0 18px}
+.err:empty{display:none}
+.trap{position:absolute;left:-9999px}
+.preview{margin-top:20px;padding:12px 16px;border-radius:var(--r);background:var(--blue)}
+
+.enter{animation:enter .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}}
+
+@media (max-width:820px){
+  .glow{background:radial-gradient(circle at 50% 18%,#2f56b8 0,transparent 60%)}
+  main{display:flow-root;padding:0}
+  .panel{width:100%;margin-top:35svh;min-height:65svh;background:var(--navy);border-radius:26px 26px 0 0;
+    padding:26px 22px calc(32px + env(safe-area-inset-bottom));box-shadow:0 -14px 40px rgba(6,14,42,.45)}
+  .intro .panel,.done .panel{margin-top:43svh;min-height:57svh}
+  h1{font-size:clamp(2.4rem,11.5vw,3.4rem)}
+  .brand{margin-bottom:14px}
+  .lead{margin:16px 0 24px}
+}
+@media (max-width:360px){.choices{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body class="intro">
+<div class="glow"></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<main>
+  <section class="panel" id="intro">
+    <p class="brand">Twenty Startup</p>
+    <h1 tabindex="-1">Help us build Twenty.</h1>
+    <p class="lead">We're looking for people we'd love to build with. Answer ten questions, and each one puts two blocks back in place.</p>
+    <button class="btn" id="start" type="button">Start building</button>
+    <p class="note" id="resume" hidden>Your earlier answers are saved on this device.</p>
+  </section>
+
+  <form class="panel" id="form" novalidate hidden>
+    <p class="count" id="count"></p>
+    <div id="steps"></div>
+    <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="actions">
+      <button class="btn" id="next" type="submit">Next</button>
+      <button class="back" id="back" type="button">Back</button>
+    </div>
+  </form>
+
+  <section class="panel" id="done" hidden>
+    <p class="brand">Twenty Startup</p>
+    <h1 tabindex="-1" id="doneTitle"></h1>
+    <p class="lead" id="doneText"></p>
+    <p class="preview" id="previewNote" hidden>Preview mode: nothing was sent. Add your Apps Script URL to ENDPOINT in index.html.</p>
+  </section>
+</main>
+
+<script>
+(() => {
+/* ---------- Questions: edit text and options here ----------
+   Each `name` must match a key in COLUMNS inside Code.gs      */
+const STEPS = [
+  { title:"First, who are you?", fields:[
+    {name:"fullName", label:"Full name", type:"text", required:true, auto:"name"},
+    {name:"email", label:"Email", type:"email", required:true, auto:"email", hint:"name@example.com"},
+    {name:"phone", label:"Phone or WhatsApp", type:"tel", auto:"tel"} ]},
+  { title:"Which seat would you take?", help:"Choose the one you'd be proud to own.", fields:[
+    {name:"role", type:"radio", required:true, options:["CTO / Tech lead","Frontend","Backend","Mobile","UI / UX design","Product","Marketing","Something else"]} ]},
+  { title:"Show us something you built.", help:"Work, study or a side project. Small and real beats big and vague.", fields:[
+    {name:"project", label:"What was it, and which part was yours?", type:"textarea", required:true} ]},
+  { title:"What's in your toolbox?", help:"Only pick what you could use tomorrow.", fields:[
+    {name:"tools", type:"checkbox", required:true, options:["JavaScript","TypeScript","React","Node.js","Python","Java","C#","PHP","Flutter","SQL","Cloud / DevOps","AI tools","Figma","Other"]},
+    {name:"teach", label:"Which one could you teach a teammate?", type:"text"} ]},
+  { title:"It's launch night and the app goes down. You're the only one online.", fields:[
+    {name:"launchNight", label:"What are your first three moves?", type:"textarea", required:true} ]},
+  { title:"The deadline is tomorrow. The feature is 80% done.", fields:[
+    {name:"deadline", type:"radio", one:true, required:true, options:["Cut the scope and ship what works","Ship it all and list the known issues","Ask for more time today","Call the team and finish it together"]},
+    {name:"deadlineWhy", label:"Why that one?", type:"textarea", required:true} ]},
+  { title:"Tell us about a time you were wrong.", fields:[
+    {name:"wrong", label:"What happened, and what do you do differently now?", type:"textarea", required:true} ]},
+  { title:"How do you do your best work?", fields:[
+    {name:"workStyle", type:"radio", one:true, required:true, options:["On my own","Close to a team","A mix of both"]} ]},
+  { title:"How much free time do you have?", help:"A rough number is fine.", fields:[
+    {name:"hours", label:"Free hours", type:"hours", required:true} ]},
+  { title:"Another company offers you more money.", fields:[
+    {name:"stay", label:"What would make you stay with us?", type:"textarea", required:true} ]}
+];
+const PER = ["Per day","Per week"];
+const KEY = "twenty-application-3";
+
+const $ = id => document.getElementById(id);
+const form = $("form"), reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } },
+  set(v){ try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} },
+  clear(){ try { localStorage.removeItem(KEY); } catch {} }
+};
+const saved = store.get();
+const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
+const id = saved.id || newId();
+let step = 0, furthest = Math.min(saved.furthest || 0, STEPS.length - 1), sending = false;
+
+/* The 3D scene listens for this. The form works even if 3D can't load. */
+window.sceneState = { mode:"whole", placed:20 };
+const scene = (mode, placed) => { window.sceneState = {mode, placed}; dispatchEvent(new Event("scene")); };
+
+/* ---------- Build the fields ---------- */
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const labelKids = f => f.required ? [f.label] : [f.label + " ", el("span", {className:"opt", textContent:"(optional)"})];
+
+function buildField(f){
+  if (f.type === "radio" || f.type === "checkbox") {
+    const box = el("div", {className:"choices" + (f.one ? " one" : "") + (f.type === "checkbox" ? " tags" : "")});
+    f.options.forEach(o => box.append(el("label", {className:"choice"}, el("input", {type:f.type, name:f.name, value:o}), el("span", {textContent:o}))));
+    const set = el("fieldset");
+    if (f.label) set.append(el("legend", {}, ...labelKids(f))); else set.setAttribute("aria-labelledby", "q" + f.step);
+    set.append(box);
+    return set;
+  }
+  const lab = el("label", {className:"t", htmlFor:"f-" + f.name}, ...labelKids(f));
+  if (f.type === "hours") {
+    const amount = el("input", {type:"text", inputMode:"decimal", id:"f-" + f.name, name:f.name, maxLength:5, placeholder:"4"});
+    const per = el("select", {name:"hoursPer"}, ...PER.map(c => el("option", {textContent:c, value:c})));
+    per.setAttribute("aria-label", "Per day or per week");
+    return el("div", {}, lab, el("div", {className:"two"}, amount, per));
+  }
+  const input = el(f.type === "textarea" ? "textarea" : "input", {id:"f-" + f.name, name:f.name, placeholder:f.hint || "", maxLength:f.type === "textarea" ? 2000 : 200});
+  if (f.type !== "textarea") input.type = f.type === "url" ? "text" : f.type;
+  if (f.type === "url") input.inputMode = "url";
+  if (f.auto) input.autocomplete = f.auto;
+  input.dir = "auto";
+  return el("div", {}, lab, input);
+}
+STEPS.forEach((s, i) => {
+  const box = el("div", {className:"step", hidden:true}, el("h2", {id:"q" + i, textContent:s.title, tabIndex:-1}));
+  if (s.help) box.append(el("p", {className:"help", textContent:s.help}));
+  const fields = el("div", {className:"fields"});
+  s.fields.forEach(f => { f.step = i; fields.append(buildField(f)); });
+  box.append(fields); $("steps").append(box);
+});
+
+/* ---------- Read, restore, validate ---------- */
+const controls = name => [...form.elements].filter(e => e.name === name);
+const value = name => {
+  const c = controls(name);
+  return /radio|checkbox/.test(c[0].type) ? c.filter(x => x.checked).map(x => x.value).join(", ") : c[0].value.trim();
+};
+const names = [...STEPS.flatMap(s => s.fields.map(f => f.name)), "hoursPer"];
+const answers = () => Object.fromEntries(names.map(n => [n, value(n)]));
+const save = () => store.set({id, furthest, answers:answers()});
+if (saved.answers) names.forEach(n => {
+  const v = saved.answers[n]; if (!v) return;
+  controls(n).forEach(c => { if (/radio|checkbox/.test(c.type)) c.checked = v.split(", ").includes(c.value); else c.value = v; });
+});
+if (furthest) { $("resume").hidden = false; $("start").textContent = "Continue building"; }
+
+function problem(i){
+  for (const f of STEPS[i].fields) {
+    const v = value(f.name), c = controls(f.name)[0];
+    if (f.required && !v) return [c, f.type === "radio" ? "Choose one to continue." : f.type === "checkbox" ? "Choose at least one." : `Fill in “${f.label}” to continue.`];
+    if (f.type === "hours") {
+      const n = Number(v.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,٫]/, ".")), day = value("hoursPer") === "Per day", max = day ? 24 : 168;
+      if (!(n > 0 && n <= max)) return [c, `Enter a number of hours up to ${max} ${day ? "per day" : "per week"}.`];
+    }
+    if (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return [c, "Check the email address. It should look like name@example.com."];
+  }
+}
+function showProblem(p){
+  form.querySelectorAll("[aria-invalid]").forEach(e => e.removeAttribute("aria-invalid"));
+  $("err").textContent = p ? p[1] : "";
+  if (p) { if (!/radio|checkbox/.test(p[0].type)) p[0].setAttribute("aria-invalid", "true"); p[0].focus(); }
+}
+
+/* ---------- Move between steps ---------- */
+function animate(node){ node.classList.remove("enter"); void node.offsetWidth; node.classList.add("enter"); }
+function show(i){
+  step = i;
+  [...$("steps").children].forEach((n, k) => n.hidden = k !== i);
+  $("count").textContent = `Question ${i + 1} of ${STEPS.length}`;
+  $("next").textContent = i === STEPS.length - 1 ? "Send application" : "Next";
+  showProblem();
+  const node = $("steps").children[i];
+  animate(node);
+  scrollTo(0, 0);
+  node.querySelector("h2").focus({preventScroll:true});
+}
+$("start").onclick = () => {
+  $("intro").hidden = true; form.hidden = false; document.body.className = "";
+  scene("build", furthest * 2); show(furthest);
+};
+$("back").onclick = () => {
+  if (sending) return;
+  if (step) return show(step - 1);
+  form.hidden = true; $("intro").hidden = false; document.body.className = "intro"; scene("whole", 20);
+};
+form.addEventListener("input", () => { save(); if ($("err").textContent) showProblem(); });
+form.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "TEXTAREA" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); form.requestSubmit(); } });
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (sending) return;
+  const p = problem(step);
+  if (p) return showProblem(p);
+  if (step < STEPS.length - 1) {
+    furthest = Math.max(furthest, step + 1); save();
+    scene("build", furthest * 2);
+    return show(step + 1);
+  }
+  const bad = STEPS.findIndex((_, i) => problem(i));
+  if (bad >= 0) { show(bad); return showProblem(problem(bad)); }
+  sending = true; $("next").disabled = true; $("next").textContent = "Sending…"; showProblem();
+  try {
+    if (window.ENDPOINT) {
+      // text/plain keeps this a simple request, which Apps Script needs
+      const res = await fetch(window.ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify({id, website:form.elements.website.value, answers:answers()})});
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || "Not saved");
+      store.clear();
+    } else $("previewNote").hidden = false;
+    finish();
+  } catch (error) {
+    console.error(error);
+    $("err").textContent = "Your application wasn't sent. Check your connection and try again. Your answers are still here.";
+    $("next").textContent = "Try again";
+  } finally { sending = false; $("next").disabled = false; }
+});
+function finish(){
+  $("doneTitle").textContent = `Built, ${value("fullName").split(/\s+/)[0]}.`;
+  $("doneText").textContent = `All twenty blocks are in place. If it's a match, we'll write to ${value("email")}.`;
+  form.hidden = true; $("done").hidden = false; document.body.className = "done";
+  animate($("done")); scrollTo(0, 0); $("doneTitle").focus({preventScroll:true});
+  scene("finished", 20);
+}
+})();
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const canvas = document.getElementById("scene");
+const reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const world = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+world.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+world.environmentIntensity = .55;
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 200);
+const key = new THREE.DirectionalLight(0xfff0dc, 3.2);
+key.position.set(-5, 10, 9); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -.0005; key.shadow.normalBias = .03;
+Object.assign(key.shadow.camera, {left:-10, right:10, top:10, bottom:-10, near:1, far:40});
+const rim = new THREE.DirectionalLight(0x6f9bff, 3); rim.position.set(7, 3, -7);
+world.add(key, rim);
+
+const rig = new THREE.Group(); world.add(rig);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({opacity:.32, color:0x050d2c}));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -2.52; floor.receiveShadow = true; world.add(floor);
+
+/* Two digits, ten blocks each: exactly twenty */
+const DIGITS = [["0110","1001","0010","0100","1111"], ["0110","1001","1001","1001","0110"]];
+const cells = [];
+DIGITS.forEach((rows, d) => rows.forEach((row, r) => [...row].forEach((c, x) => {
+  if (c === "1") cells.push({d, r, x:x - 4 + d * 5, y:2 - r});
+})));
+cells.sort((a, b) => b.r - a.r || a.x - b.x); // built from the ground up
+
+const geo = new RoundedBoxGeometry(.97, .97, .97, 5, .13);
+const ghostGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(.9, .9, .9));
+const ghostMat = new THREE.LineBasicMaterial({color:0x86a5ff, transparent:true, opacity:0});
+const LOOSE = new THREE.Color(0x3f66cf), FINAL = [new THREE.Color(0xfff0da), new THREE.Color(0xff6a08)];
+
+const blocks = cells.map((c, i) => {
+  const mesh = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({color:FINAL[c.d], roughness:.32, clearcoat:.7, clearcoatRoughness:.25}));
+  mesh.castShadow = mesh.receiveShadow = true;
+  const home = new THREE.Vector3(c.x, c.y, 0);
+  mesh.position.copy(home); rig.add(mesh);
+  const ghost = new THREE.LineSegments(ghostGeo, ghostMat); ghost.position.copy(home); rig.add(ghost);
+  // drifting spots in a loose ring around the number
+  const a = i * 2.39996, rad = .62 + .38 * ((i * 7) % 20) / 20;
+  const loose = new THREE.Vector3(Math.cos(a) * 5.4 * rad, Math.sin(a) * 2.5 * rad + .35, ((i * 11) % 20) / 20 * 5 - 3.4);
+  return {mesh, home, loose, vel:new THREE.Vector3(), spin:new THREE.Vector3(Math.sin(i * 3), Math.cos(i * 5), Math.sin(i * 7)), placed:true, wait:0, color:FINAL[c.d], phase:i * 1.7};
+});
+
+/* Small confetti blocks for the finish */
+const N = 90, bits = new THREE.InstancedMesh(new RoundedBoxGeometry(.2, .2, .2, 2, .04), new THREE.MeshStandardMaterial({roughness:.4}), N);
+bits.frustumCulled = false; bits.visible = false; rig.add(bits);
+const bit = [...Array(N)].map((_, i) => { bits.setColorAt(i, [FINAL[0], FINAL[1], LOOSE][i % 3]); return {p:new THREE.Vector3(), v:new THREE.Vector3(), r:Math.random() * 6}; });
+
+let mode = "whole", turn = 0;
+function apply(){
+  const s = window.sceneState, before = mode; mode = s.mode;
+  let n = 0;
+  blocks.forEach((b, i) => {
+    const placed = i < s.placed;
+    if (placed !== b.placed) {
+      b.placed = placed; b.wait = reduced ? 0 : placed ? n++ * .13 : 0;
+      if (!placed && before === "whole" && !reduced) b.vel.set(b.home.x * 3 + Math.sin(i * 9) * 5, 6 + Math.cos(i * 4) * 5, 9 + Math.sin(i * 5) * 6);
+    }
+  });
+  if (mode === "finished" && before !== "finished" && !reduced) {
+    turn = Math.PI * 2; bits.visible = true;
+    bit.forEach(b => { b.p.set((Math.random() - .5) * 8, Math.random() * 2, 0); b.v.set((Math.random() - .5) * 11, 6 + Math.random() * 8, (Math.random() - .5) * 11); });
+  }
+  layout();
+}
+addEventListener("scene", apply);
+
+/* Keep the number clear of the form at any screen size */
+function layout(){
+  const w = innerWidth, h = innerHeight, small = w <= 820;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const top = mode === "build" ? .35 : .43;
+  const cx = small ? w / 2 : w * .74, cy = small ? h * top * .5 : h * .48;
+  const ppu = small ? Math.min(w * .84 / 10, h * top * .8 / 6) : Math.min(w * .43 / 10.4, h * .72 / 6);
+  const dist = h / ppu / (2 * Math.tan(THREE.MathUtils.degToRad(15)));
+  camera.position.set(0, dist * .16, dist * .987); camera.lookAt(0, 0, 0);
+  camera.far = dist + 60;
+  camera.setViewOffset(w, h, w / 2 - cx, h / 2 - cy, w, h);
+  camera.updateProjectionMatrix();
+}
+addEventListener("resize", layout);
+
+/* Pointer: gentle tilt, drag to turn */
+const aim = {x:0, y:0}, drag = {on:false, x:0, rot:0};
+addEventListener("pointermove", e => {
+  aim.x = e.clientX / innerWidth - .5; aim.y = e.clientY / innerHeight - .5;
+  if (drag.on) { drag.rot += (e.clientX - drag.x) * .009; drag.x = e.clientX; }
+});
+canvas.addEventListener("pointerdown", e => { drag.on = true; drag.x = e.clientX; });
+["pointerup", "pointercancel"].forEach(t => addEventListener(t, () => drag.on = false));
+
+const goal = new THREE.Vector3(), dummy = new THREE.Object3D(), clock = new THREE.Clock();
+let time = 0;
+function frame(){
+  const dt = Math.min(clock.getDelta(), 1 / 30); time += dt;
+  const ease = 1 - Math.exp(-dt * 5);
+  if (!drag.on) drag.rot *= Math.exp(-dt * 1.6);
+  turn *= Math.exp(-dt * 1.5);
+  const sway = reduced ? 0 : Math.sin(time * .5) * .1;
+  rig.rotation.y += (-.36 + sway + (reduced ? 0 : aim.x * .35) + drag.rot + turn - rig.rotation.y) * (turn > .05 || drag.on ? 1 - Math.exp(-dt * 14) : ease);
+  rig.rotation.x += ((reduced ? 0 : aim.y * .14) - rig.rotation.x) * ease;
+
+  for (const b of blocks) {
+    const m = b.mesh;
+    if (b.wait > 0) b.wait -= dt;
+    const home = b.placed && b.wait <= 0;
+    if (home) goal.copy(b.home);
+    else { goal.copy(b.loose); if (!reduced) goal.y += Math.sin(time * .8 + b.phase) * .22; }
+    if (reduced) m.position.copy(goal);
+    else {
+      const k = home ? 95 : 14, c = home ? 13 : 5;
+      b.vel.addScaledVector(goal.sub(m.position), k * dt).multiplyScalar(Math.exp(-c * dt));
+      m.position.addScaledVector(b.vel, dt);
+    }
+    if (home) { // turn to the nearest flat face
+      for (const ax of ["x", "y", "z"]) { const t = Math.round(m.rotation[ax] / (Math.PI / 2)) * Math.PI / 2; m.rotation[ax] += (t - m.rotation[ax]) * (reduced ? 1 : 1 - Math.exp(-dt * 11)); }
+    } else if (!reduced) { m.rotation.x += b.spin.x * dt * .5; m.rotation.y += b.spin.y * dt * .5; m.rotation.z += b.spin.z * dt * .3; }
+    m.material.color.lerp(home ? b.color : LOOSE, reduced ? 1 : 1 - Math.exp(-dt * 5));
+  }
+  ghostMat.opacity += ((mode === "build" ? .38 : 0) - ghostMat.opacity) * ease;
+
+  if (bits.visible) {
+    let alive = false;
+    bit.forEach((b, i) => {
+      b.v.y -= 13 * dt; b.p.addScaledVector(b.v, dt); b.r += dt * 5;
+      if (b.p.y > -14) alive = true;
+      dummy.position.copy(b.p); dummy.rotation.set(b.r, b.r * .7, 0); dummy.updateMatrix(); bits.setMatrixAt(i, dummy.matrix);
+    });
+    bits.instanceMatrix.needsUpdate = true; bits.visible = alive;
+  }
+  renderer.render(world, camera);
+}
+apply();
+renderer.setAnimationLoop(frame);
+document.addEventListener("visibilitychange", () => { clock.getDelta(); renderer.setAnimationLoop(document.hidden ? null : frame); });
+</script>
+</body>
+</html>
